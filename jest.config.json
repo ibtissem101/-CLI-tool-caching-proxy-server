@@ -1,0 +1,10 @@
+{
+  "testEnvironment": "node",
+  "collectCoverageFrom": ["src/**/*.js", "bin/**/*.js", "!src/**/*.test.js"],
+  "coverageDirectory": "coverage",
+  "coverageReporters": ["text", "lcov", "html"],
+  "testMatch": ["**/tests/**/*.test.js", "**/?(*.)+(spec|test).js"],
+  "testTimeout": 10000,
+  "setupFilesAfterEnv": [],
+  "verbose": true
+}
