@@ -180,17 +180,24 @@ class ProxyServer {
         // Serve from cache
         cacheHit = true;
 
-        // Set cache headers if enabled
+        // Set original headers first
+        if (cachedResponse.headers) {
+          Object.keys(cachedResponse.headers).forEach((key) => {
+            if (!this.shouldSkipHeader(key)) {
+              res.set(key, cachedResponse.headers[key]);
+            }
+          });
+        }
+
+        // Set cache headers if enabled (after original headers to ensure they're not overwritten)
         if (this.config.get("cacheHeaders")) {
           res.set("X-Cache", "HIT");
           res.set("X-Cache-Key", cacheKey);
-        }
-
-        // Set original headers
-        if (cachedResponse.headers) {
-          Object.keys(cachedResponse.headers).forEach((key) => {
-            res.set(key, cachedResponse.headers[key]);
-          });
+          res.set("X-Cache-Date", cachedResponse.cachedAt || new Date().toISOString());
+          if (cachedResponse.cachedAt) {
+            const cacheAge = Math.floor((Date.now() - new Date(cachedResponse.cachedAt).getTime()) / 1000);
+            res.set("X-Cache-Age", cacheAge.toString());
+          }
         }
 
         const responseTime = Date.now() - startTime;
@@ -243,6 +250,7 @@ class ProxyServer {
       if (this.config.get("cacheHeaders")) {
         res.set("X-Cache", "MISS");
         res.set("X-Cache-Key", cacheKey);
+        res.set("X-Cache-Date", new Date().toISOString());
       }
 
       const responseTime = Date.now() - startTime;
@@ -254,6 +262,7 @@ class ProxyServer {
           status: response.status,
           headers: response.headers,
           data: response.data,
+          cachedAt: new Date().toISOString(),
         };
 
         try {
@@ -361,6 +370,10 @@ class ProxyServer {
       "trailers",
       "transfer-encoding",
       "upgrade",
+      "x-cache", // Skip any existing X-Cache headers from origin
+      "x-cache-key",
+      "x-cache-date",
+      "x-cache-age",
     ];
 
     return skipHeaders.includes(headerName.toLowerCase());
