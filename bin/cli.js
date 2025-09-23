@@ -23,7 +23,10 @@ program
     (val) => parseInt(val, 10),
     3000
   )
-  .option("-t, --target-url <url>", "URL of the server to proxy requests to")
+  .option(
+    "--origin <url>",
+    "URL of the server to which requests will be forwarded"
+  )
   .option("-c, --cache-type <type>", "cache type (memory or redis)", "memory")
   .option(
     "--cache-ttl <seconds>",
@@ -55,7 +58,7 @@ program
       // Convert commander options to config format
       const configOptions = {
         port: options.port,
-        targetUrl: options.targetUrl,
+        targetUrl: options.origin,
         cacheType: options.cacheType,
         cacheTTL: options.cacheTtl,
         maxCacheSize: options.maxCacheSize,
@@ -73,7 +76,25 @@ program
       const server = new ProxyServer(config);
       await server.start();
     } catch (error) {
-      console.error("Error starting proxy server:", error.message);
+      if (error.code === "EADDRINUSE") {
+        console.error(`\n❌ Error: Port ${options.port} is already in use.`);
+        console.error(`💡 Try using a different port:`);
+        console.error(
+          `   caching-proxy --port ${options.port + 1} --origin ${
+            options.origin
+          }`
+        );
+        console.error(`💡 Or stop the process using that port and try again.`);
+      } else if (error.code === "ECONNREFUSED") {
+        console.error(
+          `\n❌ Error: Cannot connect to origin server at ${options.origin}`
+        );
+        console.error(
+          `💡 Make sure the origin server is running and accessible.`
+        );
+      } else {
+        console.error("\n❌ Error starting proxy server:", error.message);
+      }
       process.exit(1);
     }
   });
@@ -88,7 +109,10 @@ program
     (val) => parseInt(val, 10),
     3000
   )
-  .option("-t, --target-url <url>", "URL of the server to proxy requests to")
+  .option(
+    "--origin <url>",
+    "URL of the server to which requests will be forwarded"
+  )
   .option("-c, --cache-type <type>", "cache type (memory or redis)", "memory")
   .option(
     "--cache-ttl <seconds>",
@@ -120,7 +144,7 @@ program
       // Convert commander options to config format
       const configOptions = {
         port: options.port,
-        targetUrl: options.targetUrl,
+        targetUrl: options.origin,
         cacheType: options.cacheType,
         cacheTTL: options.cacheTtl,
         maxCacheSize: options.maxCacheSize,
@@ -138,7 +162,25 @@ program
       const server = new ProxyServer(config);
       await server.start();
     } catch (error) {
-      console.error("Error starting proxy server:", error.message);
+      if (error.code === "EADDRINUSE") {
+        console.error(`\n❌ Error: Port ${options.port} is already in use.`);
+        console.error(`💡 Try using a different port:`);
+        console.error(
+          `   caching-proxy start --port ${options.port + 1} --origin ${
+            options.origin
+          }`
+        );
+        console.error(`💡 Or stop the process using that port and try again.`);
+      } else if (error.code === "ECONNREFUSED") {
+        console.error(
+          `\n❌ Error: Cannot connect to origin server at ${options.origin}`
+        );
+        console.error(
+          `💡 Make sure the origin server is running and accessible.`
+        );
+      } else {
+        console.error("\n❌ Error starting proxy server:", error.message);
+      }
       process.exit(1);
     }
   });
@@ -152,7 +194,10 @@ program
     (val) => parseInt(val, 10),
     3000
   )
-  .option("-t, --target-url <url>", "URL of the server to proxy requests to")
+  .option(
+    "--origin <url>",
+    "URL of the server to which requests will be forwarded"
+  )
   .option("-c, --cache-type <type>", "cache type (memory or redis)", "memory")
   .option(
     "--cache-ttl <seconds>",
@@ -184,7 +229,7 @@ program
       // Convert commander options to config format
       const configOptions = {
         port: options.port,
-        targetUrl: options.targetUrl,
+        targetUrl: options.origin,
         cacheType: options.cacheType,
         cacheTTL: options.cacheTtl,
         maxCacheSize: options.maxCacheSize,
@@ -213,17 +258,15 @@ program
 program.on("--help", () => {
   console.log("");
   console.log("Examples:");
+  console.log("  $ caching-proxy --origin http://localhost:8080 --port 3000");
   console.log(
-    "  $ caching-proxy --target-url http://localhost:8080 --port 3000"
+    "  $ caching-proxy start --origin http://api.example.com -p 3000 -c redis"
   );
   console.log(
-    "  $ caching-proxy start -t http://api.example.com -p 3000 -c redis"
+    "  $ caching-proxy --origin http://localhost:8080 --cache-type memory --max-cache-size 200"
   );
   console.log(
-    "  $ caching-proxy --target-url http://localhost:8080 --cache-type memory --max-cache-size 200"
-  );
-  console.log(
-    "  $ caching-proxy --target-url http://localhost:8080 --cache-ttl 7200 --log-level debug"
+    "  $ caching-proxy --origin http://localhost:8080 --cache-ttl 7200 --log-level debug"
   );
   console.log("");
   console.log("Environment Variables:");

@@ -39,22 +39,22 @@ npm install -g .
 
 ### Basic Usage
 
-Start a caching proxy server that forwards requests to `http://localhost:8080`:
+Start a caching proxy server that forwards requests to DummyJSON API:
 
 ```bash
-caching-proxy --target-url http://localhost:8080 --port 3000
+caching-proxy --port 3000 --origin http://dummyjson.com
 ```
 
 ### Using Redis Cache
 
 ```bash
-caching-proxy --target-url http://localhost:8080 --cache-type redis --redis-url redis://localhost:6379
+caching-proxy --port 3000 --origin http://localhost:8080 --cache-type redis --redis-url redis://localhost:6379
 ```
 
 ### Custom Configuration
 
 ```bash
-caching-proxy --target-url http://api.example.com \
+caching-proxy --origin http://api.example.com \
   --port 3000 \
   --cache-type memory \
   --cache-ttl 3600 \

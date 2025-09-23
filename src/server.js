@@ -155,11 +155,20 @@ class ProxyServer {
     try {
       // Generate cache key
       const cacheKey = this.cache.generateKey(req);
+      this.logger.debug(`Generated cache key: ${cacheKey}`, {
+        method: req.method,
+        url: req.originalUrl || req.url,
+      });
 
       // Try to get from cache first
       let cachedResponse = null;
       try {
         cachedResponse = await this.cache.get(cacheKey);
+        this.logger.debug(`Cache lookup result:`, {
+          cacheKey,
+          found: !!cachedResponse,
+          isCacheable: this.isCacheable(req),
+        });
       } catch (error) {
         this.logger.warn("Cache GET error", {
           error: error.message,
@@ -253,6 +262,12 @@ class ProxyServer {
             cacheData,
             this.getCacheTTL(req, response)
           );
+          this.logger.debug("Cache SET successful", {
+            cacheKey: cacheKey.substring(0, 12) + "...",
+            status: response.status,
+            ttl: this.getCacheTTL(req, response),
+            size: JSON.stringify(cacheData).length,
+          });
           this.logger.logCache("set", cacheKey, true, {
             status: response.status,
             size: JSON.stringify(cacheData).length,
@@ -263,6 +278,13 @@ class ProxyServer {
             key: cacheKey,
           });
         }
+      } else {
+        this.logger.debug("Response not cached", {
+          shouldCache: this.shouldCache(req, response),
+          isCacheable: this.isCacheable(req),
+          method: req.method,
+          status: response.status,
+        });
       }
 
       res.status(response.status).send(response.data);

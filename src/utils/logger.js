@@ -6,36 +6,52 @@ const winston = require("winston");
 
 class Logger {
   constructor(level = "info") {
-    // Create logger with custom format
+    // Console format with colors
+    const consoleFormat = winston.format.combine(
+      winston.format.timestamp(),
+      winston.format.errors({ stack: true }),
+      winston.format.colorize(),
+      winston.format.printf(({ level, message, timestamp, ...metadata }) => {
+        let msg = `${timestamp} [${level}]: ${message}`;
+        if (Object.keys(metadata).length > 0) {
+          msg += ` ${JSON.stringify(metadata)}`;
+        }
+        return msg;
+      })
+    );
+
+    // File format without colors
+    const fileFormat = winston.format.combine(
+      winston.format.timestamp(),
+      winston.format.errors({ stack: true }),
+      winston.format.printf(({ level, message, timestamp, ...metadata }) => {
+        let msg = `${timestamp} [${level}]: ${message}`;
+        if (Object.keys(metadata).length > 0) {
+          msg += ` ${JSON.stringify(metadata)}`;
+        }
+        return msg;
+      })
+    );
+
+    // Create logger with separate formats for different transports
     this.logger = winston.createLogger({
       level: level,
-      format: winston.format.combine(
-        winston.format.timestamp(),
-        winston.format.errors({ stack: true }),
-        winston.format.colorize(),
-        winston.format.printf(({ level, message, timestamp, ...metadata }) => {
-          let msg = `${timestamp} [${level}]: ${message}`;
-
-          // Add metadata if present
-          if (Object.keys(metadata).length > 0) {
-            msg += ` ${JSON.stringify(metadata)}`;
-          }
-
-          return msg;
-        })
-      ),
       transports: [
-        new winston.transports.Console(),
+        new winston.transports.Console({
+          format: consoleFormat,
+        }),
         new winston.transports.File({
           filename: "proxy-error.log",
           level: "error",
           maxsize: 5242880, // 5MB
           maxFiles: 5,
+          format: fileFormat,
         }),
         new winston.transports.File({
           filename: "proxy.log",
           maxsize: 5242880, // 5MB
           maxFiles: 5,
+          format: fileFormat,
         }),
       ],
     });
