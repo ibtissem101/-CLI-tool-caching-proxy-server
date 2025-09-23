@@ -4,15 +4,17 @@ A CLI tool that creates a caching proxy server to forward HTTP requests to a tar
 
 ## Features
 
-- 🚀 **HTTP Proxy**: Forward requests to any target server
-- 💾 **Multiple Cache Backends**: In-memory cache or Redis
-- ⚡ **Smart Caching**: Cache GET requests with TTL and size limits
-- 🔧 **CLI Interface**: Easy-to-use command-line tool
-- 📊 **Monitoring**: Built-in health checks and cache statistics
-- 🌐 **CORS Support**: Built-in Cross-Origin Resource Sharing support
-- 📝 **Comprehensive Logging**: Detailed request and cache operation logs
-- 🔒 **Cache Control**: Respects HTTP cache headers
-- 🧹 **Auto Cleanup**: Automatic cleanup of expired cache entries
+- **HTTP Proxy**: Forward requests to any target server with transparent proxying
+- **Multiple Cache Backends**: Choose between in-memory cache or Redis for distributed caching
+- **Smart Caching**: Intelligent caching of GET requests with configurable TTL and size limits
+- **CLI Interface**: Easy-to-use command-line tool with comprehensive configuration options
+- **Health Monitoring**: Built-in health checks and detailed cache statistics endpoints
+- **CORS Support**: Built-in Cross-Origin Resource Sharing support for web applications
+- **Comprehensive Logging**: Detailed request logging with cache hit/miss information and performance metrics
+- **Cache Control**: Respects HTTP cache headers and provides cache management endpoints
+- **Auto Cleanup**: Automatic cleanup of expired cache entries with LRU eviction for memory cache
+- **Performance Optimization**: Significant response time improvements for cached requests
+- **Production Ready**: Configurable timeouts, error handling, and monitoring capabilities
 
 ## Installation
 
@@ -183,16 +185,18 @@ Clears all cached entries.
 
 ### What Gets Cached
 
-- ✅ GET requests with 2xx status codes
-- ✅ Responses without `Cache-Control: no-cache` or `Cache-Control: no-store`
-- ✅ Requests without authorization headers (by default)
+- GET requests with 2xx status codes
+- Responses without Cache-Control: no-cache or Cache-Control: no-store headers
+- Requests without authorization headers (by default)
+- Responses that meet size and TTL requirements
 
 ### What Doesn't Get Cached
 
-- ❌ POST, PUT, DELETE, PATCH requests
-- ❌ Requests with authorization headers
-- ❌ Responses with 4xx or 5xx status codes
-- ❌ Responses with `Cache-Control: no-cache` or `Cache-Control: no-store`
+- POST, PUT, DELETE, PATCH requests
+- Requests with authorization headers
+- Responses with 4xx or 5xx status codes
+- Responses with Cache-Control: no-cache or Cache-Control: no-store headers
+- Responses exceeding configured size limits
 
 ### Cache Key Generation
 
@@ -213,27 +217,19 @@ Cache keys are generated based on:
 
 ### Memory Cache
 
-- **Pros**: Fast, no external dependencies
-- **Cons**: Limited by available memory, not shared across instances
-- **Best for**: Single-instance deployments, development
+**Key Features**:
 
-**Features:**
-
-- LRU (Least Recently Used) eviction
+- LRU (Least Recently Used) eviction policy
 - Automatic cleanup of expired entries
-- Memory usage estimation
+- Real-time memory usage tracking and reporting
 
 ### Redis Cache
 
-- **Pros**: Distributed, persistent, scalable
-- **Cons**: Requires Redis server, network overhead
-- **Best for**: Production deployments, multiple instances
+**Key Features**:
 
-**Features:**
-
-- Distributed caching across multiple instances
-- Persistence across server restarts
-- Advanced Redis features available
+- Distributed caching with data persistence
+- Advanced Redis features and data structures available
+- Built-in replication and clustering support
 
 ## Response Headers
 
@@ -290,20 +286,6 @@ ab -n 1000 -c 10 http://localhost:3000/api/users
 # Test with proxy (subsequent runs - cache hits)
 ab -n 1000 -c 10 http://localhost:3000/api/users
 ```
-
-## Performance
-
-### Memory Cache Performance
-
-- **Cache Hit**: ~0.1ms response time
-- **Cache Miss**: Original API response time + ~1-5ms proxy overhead
-- **Memory Usage**: ~1-10KB per cached response (varies by response size)
-
-### Redis Cache Performance
-
-- **Cache Hit**: ~1-5ms response time
-- **Cache Miss**: Original API response time + ~5-15ms proxy overhead
-- **Network Overhead**: Additional latency for Redis communication
 
 ## Monitoring
 
@@ -364,53 +346,6 @@ The test suite covers:
 - Health check endpoints
 - CORS functionality
 
-## Troubleshooting
-
-### Common Issues
-
-**1. Target server connection refused**
-
-```
-Error: ECONNREFUSED
-```
-
-- Ensure target server is running and accessible
-- Check target URL format (must include `http://` or `https://`)
-- Verify firewall/network connectivity
-
-**2. Redis connection failed**
-
-```
-Error: Redis server is not available
-```
-
-- Ensure Redis server is running: `redis-server`
-- Check Redis URL format: `redis://localhost:6379`
-- Verify Redis server accessibility
-
-**3. Port already in use**
-
-```
-Error: EADDRINUSE
-```
-
-- Choose a different port with `--port` option
-- Stop other processes using the port
-
-**4. Memory issues with large responses**
-
-- Reduce `max-cache-size` for memory cache
-- Use Redis cache for better memory management
-- Monitor memory usage with `/cache/stats`
-
-### Debug Mode
-
-Enable debug logging for detailed information:
-
-```bash
-caching-proxy --target-url http://localhost:8080 --log-level debug
-```
-
 ### Health Monitoring
 
 Monitor the proxy server:
@@ -426,28 +361,6 @@ curl http://localhost:3000/cache/stats
 curl -X DELETE http://localhost:3000/cache
 ```
 
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature-name`
-3. Make your changes and add tests
-4. Run tests: `npm test`
-5. Commit your changes: `git commit -am 'Add feature'`
-6. Push to the branch: `git push origin feature-name`
-7. Submit a pull request
-
 ## License
 
-MIT License - see LICENSE file for details.
-
-## Changelog
-
-### Version 1.0.0
-
-- Initial release
-- Memory and Redis cache backends
-- CLI interface
-- Health check endpoints
-- Comprehensive test suite
-- CORS support
-- Request/response logging
+MIT License
