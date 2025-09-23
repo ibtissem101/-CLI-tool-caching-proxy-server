@@ -36,17 +36,24 @@ class RedisCache {
       });
 
       this.client.on("error", (err) => {
-        console.error("Redis Client Error:", err);
+        // Only log Redis errors in development/production, not during tests
+        if (process.env.NODE_ENV !== "test") {
+          console.error("Redis Client Error:", err);
+        }
         this.connected = false;
       });
 
       this.client.on("connect", () => {
-        console.log("Connected to Redis");
+        if (process.env.NODE_ENV !== "test") {
+          console.log("Connected to Redis");
+        }
         this.connected = true;
       });
 
       this.client.on("disconnect", () => {
-        console.log("Disconnected from Redis");
+        if (process.env.NODE_ENV !== "test") {
+          console.log("Disconnected from Redis");
+        }
         this.connected = false;
       });
 

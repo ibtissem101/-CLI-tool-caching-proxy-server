@@ -458,16 +458,17 @@ class ProxyServer {
         resolve();
       });
 
-      // Handle graceful shutdown
-      process.on("SIGTERM", () => this.shutdown());
-      process.on("SIGINT", () => this.shutdown());
+      // Handle graceful shutdown (exit process when called from CLI)
+      process.on("SIGTERM", () => this.shutdown(true));
+      process.on("SIGINT", () => this.shutdown(true));
     });
   }
 
   /**
    * Stop the proxy server
+   * @param {boolean} exitProcess - Whether to exit the process (default: false for testing)
    */
-  async shutdown() {
+  async shutdown(exitProcess = false) {
     this.logger.logServerShutdown();
 
     if (this.server) {
@@ -484,7 +485,9 @@ class ProxyServer {
       }
     }
 
-    process.exit(0);
+    if (exitProcess) {
+      process.exit(0);
+    }
   }
 }
 
